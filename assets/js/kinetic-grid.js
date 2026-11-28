@@ -1,6 +1,6 @@
 // Kinetic grid background — a vanilla-JS port of the "KineticGrid" canvas component:
 // a grid that warps toward the pointer, lights up the nodes near it and sends a ripple through on every click.
-// Re-Bo tweaks: orange theme, transparent canvas (the page paints the colour), device-pixel-ratio aware,
+// Re-Bo tweaks: NTUT blue/green theme, transparent canvas (the page paints the colour), device-pixel-ratio aware,
 // no fly-in from off-screen on the first mouse move, fade-out when the pointer leaves, and it sleeps when nothing moves.
 
 const CELL_SIZE = 55; // grid cell, CSS px
@@ -14,11 +14,12 @@ const TAU = Math.PI * 2;
 
 const LINE_BASE = { r: 255, g: 255, b: 255, a: 0.09 };
 const NODE_BASE = { r: 255, g: 255, b: 255, a: 0.16 };
+// NTUT colours, light tints for the dark page: lines/glow in blue, nodes and click ripples in green
 const THEME = {
-  lineActive: { r: 255, g: 112, b: 40, a: 0.9 },
-  nodeActive: { r: 255, g: 156, b: 86, a: 1.0 },
-  glow: '255,112,40',
-  ripple: '255,150,90',
+  lineActive: { r: 112, g: 136, b: 242, a: 0.9 },
+  nodeActive: { r: 52, g: 193, b: 114, a: 1.0 },
+  glow: '112,136,242',
+  ripple: '52,193,114',
 };
 
 const lerpN = (a, b, t) => a + (b - a) * t;

@@ -16,10 +16,11 @@ const SHADE_2 = '#c9c0ad';
 const KRAFT = '#d3c3a2';
 
 const SPECS = [
-  { en: 'Tent', zh: '帳篷', cat: '戶外活動器材', lender: '系學會 · 社團', accent: '#c56c4c', deep: '#86402a', icon: 'tent', shadow: [40, 320] },
-  { en: 'Sound', zh: '音響設備', cat: '活動音響', lender: '學生會 · 科辦', accent: '#73849b', deep: '#3b4a5f', icon: 'speaker', shadow: [0, 170] },
-  { en: 'Tables', zh: '活動桌椅', cat: '場佈器材', lender: '各系學會', accent: '#c7a253', deep: '#85661f', icon: 'table', shadow: [30, 340] },
-  { en: 'Books', zh: '專業書籍', cat: '課本 · 參考書', lender: '師生閒置', accent: '#8ea68f', deep: '#4f6b56', icon: 'books', shadow: [0, 310] },
+  // muted plates in the NTUT palette (school blue, school green, logo gray, light steel blue)
+  { en: 'Tent', zh: '帳篷', cat: '戶外活動器材', lender: '系學會 · 社團', accent: '#5f9d79', deep: '#245a3d', icon: 'tent', shadow: [40, 320] },
+  { en: 'Sound', zh: '音響設備', cat: '活動音響', lender: '學生會 · 科辦', accent: '#5b68a8', deep: '#26306f', icon: 'speaker', shadow: [0, 170] },
+  { en: 'Tables', zh: '活動桌椅', cat: '場佈器材', lender: '各系學會', accent: '#a4a5a8', deep: '#4f5054', icon: 'table', shadow: [30, 340] },
+  { en: 'Books', zh: '專業書籍', cat: '課本 · 參考書', lender: '師生閒置', accent: '#86a0c4', deep: '#33507a', icon: 'books', shadow: [0, 310] },
 ];
 
 // layout (card pixels). Top-centre stays clear for the tabs, bottom-left for the label chip.

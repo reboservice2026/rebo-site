@@ -134,8 +134,15 @@ function boot() {
   async function initHero() {
     if (!gpu) return html.classList.add('no-webgl');
     try {
-      const mod = await import('./ribbons.js');
-      hero = mod.createRibbons($('#hero-canvas'));
+      const mod = await import('./ntut-logo3d.js');
+      // where the hero text starts, measured inside the hero (scroll-independent)
+      const textTop = () => {
+        const fg = $('#hero-fg');
+        const grid = fg && $('.hero-grid', fg);
+        return grid ? grid.getBoundingClientRect().top - fg.getBoundingClientRect().top : null;
+      };
+      hero = mod.createLogoHero($('#hero-canvas'), { textTop });
+      document.fonts?.ready.then(() => hero?.relayout());
       if (reduce) hero.setStatic(true); // one still frame, re-drawn only on resize
     } catch (err) {
       console.warn('[rebo] hero scene unavailable', err);
@@ -668,18 +675,19 @@ function initRings(canvas) {
     const cx = w / 2;
     const cy = h / 2;
     const base = Math.min(w, h);
-    rings.forEach((rg) => {
+    rings.forEach((rg, i) => {
       const a0 = rg.ph + t * rg.sp;
       const sweep = rg.sweep * (0.3 + 0.7 * prog);
       const pos = Math.min(0.98, sweep / (Math.PI * 2));
-      let stroke = 'rgba(255,90,31,0.8)';
+      const c = i % 3 === 2 ? '52,193,114' : '112,136,242'; // NTUT green / blue (light tints)
+      let stroke = `rgba(${c},0.8)`;
       if (ctx.createConicGradient) {
         const g = ctx.createConicGradient(a0, cx, cy);
-        g.addColorStop(0, 'rgba(255,90,31,0)');
-        g.addColorStop(pos * 0.78, 'rgba(255,90,31,0.9)');
-        g.addColorStop(pos, 'rgba(255,238,226,1)');
-        g.addColorStop(Math.min(1, pos + 0.002), 'rgba(255,238,226,0)');
-        g.addColorStop(1, 'rgba(255,238,226,0)');
+        g.addColorStop(0, `rgba(${c},0)`);
+        g.addColorStop(pos * 0.78, `rgba(${c},0.9)`);
+        g.addColorStop(pos, 'rgba(236,240,255,1)');
+        g.addColorStop(Math.min(1, pos + 0.002), 'rgba(236,240,255,0)');
+        g.addColorStop(1, 'rgba(236,240,255,0)');
         stroke = g;
       }
       ctx.strokeStyle = stroke;

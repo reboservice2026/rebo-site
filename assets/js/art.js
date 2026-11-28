@@ -1,23 +1,42 @@
-// Procedurally drawn "product shots" for the resource preview (no image files needed).
-// Each card is 1600x1000 and is used as a texture by the distortion shader.
+// Procedurally drawn "catalogue cards" for the resource preview (no image files needed).
+// Each card is 1600x1000 (16:10) and is used as a texture by the distortion shader, which
+// letterboxes it with CARD_PAPER so the whole card is always visible at its own ratio.
+// Style: flat, matte print look (paper ground, muted colour plate, ink line drawing). No glow.
 
 export const CARD_W = 1600;
 export const CARD_H = 1000;
+export const CARD_PAPER = '#e7e3d9';
+
+const INK = '#1b1a18';
+const MUTE = 'rgba(27,26,24,0.56)';
+const HAIR = 'rgba(27,26,24,0.18)';
+const CREAM = '#f6f3ec';
+const SHADE = '#d9d2c3';
+const SHADE_2 = '#c9c0ad';
+const KRAFT = '#d3c3a2';
 
 const SPECS = [
-  { en: 'TENT', zh: '帳篷', unit: '系學會 · 社團', c1: '#ff5a1f', c2: '#2a0a02', icon: 'tent' },
-  { en: 'SOUND', zh: '音響設備', unit: '學生會 · 科辦', c1: '#4f86ff', c2: '#050c24', icon: 'speaker' },
-  { en: 'TABLES', zh: '活動桌椅', unit: '各系學會', c1: '#ffb02e', c2: '#241400', icon: 'table' },
-  { en: 'BOOKS', zh: '專業書籍', unit: '師生閒置', c1: '#38d996', c2: '#03201a', icon: 'books' },
+  { en: 'Tent', zh: '帳篷', cat: '戶外活動器材', lender: '系學會 · 社團', accent: '#c56c4c', deep: '#86402a', icon: 'tent', shadow: [40, 320] },
+  { en: 'Sound', zh: '音響設備', cat: '活動音響', lender: '學生會 · 科辦', accent: '#73849b', deep: '#3b4a5f', icon: 'speaker', shadow: [0, 170] },
+  { en: 'Tables', zh: '活動桌椅', cat: '場佈器材', lender: '各系學會', accent: '#c7a253', deep: '#85661f', icon: 'table', shadow: [30, 340] },
+  { en: 'Books', zh: '專業書籍', cat: '課本 · 參考書', lender: '師生閒置', accent: '#8ea68f', deep: '#4f6b56', icon: 'books', shadow: [0, 310] },
 ];
+
+// layout (card pixels). Top-centre stays clear for the tabs, bottom-left for the label chip.
+const L = 88;
+const R = 640;
+const PLATE = { x: 712, y: 120, w: 800, h: 760, r: 14 };
 
 export async function drawResourceTextures() {
   try {
     await document.fonts.ready;
+    const zh = SPECS.map((s) => s.zh + s.cat + s.lender).join('') + '類別常見出借方';
     await Promise.all([
-      document.fonts.load('700 200px "Inter Tight"'),
-      document.fonts.load('500 60px "Noto Sans TC"'),
-      document.fonts.load('400 24px "JetBrains Mono"'),
+      document.fonts.load('700 160px "Inter Tight"', SPECS.map((s) => s.en).join('')),
+      document.fonts.load('500 58px "Noto Sans TC"', zh),
+      document.fonts.load('400 22px "Noto Sans TC"', zh),
+      document.fonts.load('400 20px "JetBrains Mono"', 'RE·BO/ RESOURCE INDEX FIG.0123456789—'),
+      document.fonts.load('500 22px "JetBrains Mono"', 'RESOURCE—0123456789'),
     ]);
   } catch (_) {
     /* fall back to system fonts */
@@ -30,143 +49,236 @@ function drawCard(spec, index) {
   c.width = CARD_W;
   c.height = CARD_H;
   const g = c.getContext('2d');
+  const n = String(index + 1).padStart(2, '0');
+  g.textBaseline = 'alphabetic';
 
-  // base
-  g.fillStyle = spec.c2;
-  g.fillRect(0, 0, CARD_W, CARD_H);
-  const glow = g.createRadialGradient(CARD_W * 0.72, CARD_H * 0.38, 40, CARD_W * 0.72, CARD_H * 0.38, CARD_W * 0.72);
-  glow.addColorStop(0, hexA(spec.c1, 0.95));
-  glow.addColorStop(0.45, hexA(spec.c1, 0.35));
-  glow.addColorStop(1, hexA(spec.c1, 0));
-  g.fillStyle = glow;
+  // paper ground
+  g.fillStyle = CARD_PAPER;
   g.fillRect(0, 0, CARD_W, CARD_H);
 
-  // concentric arcs echo the hero ribbons
+  // ── colour plate (the "product shot" backdrop) ──
+  roundRect(g, PLATE.x, PLATE.y, PLATE.w, PLATE.h, PLATE.r);
+  g.fillStyle = spec.accent;
+  g.fill();
+  const floorY = PLATE.y + Math.round(PLATE.h * 0.72);
   g.save();
-  g.translate(CARD_W * 0.78, CARD_H * 1.05);
-  for (let r = 0; r < 9; r++) {
-    g.beginPath();
-    g.arc(0, 0, 300 + r * 92, Math.PI * 1.02, Math.PI * 1.78);
-    g.lineWidth = 2 + (r % 3) * 5;
-    g.strokeStyle = r % 2 ? 'rgba(255,255,255,0.55)' : hexA(spec.c1, 0.75);
-    g.stroke();
-  }
+  roundRect(g, PLATE.x, PLATE.y, PLATE.w, PLATE.h, PLATE.r);
+  g.clip();
+  g.fillStyle = 'rgba(0,0,0,0.07)';
+  g.fillRect(PLATE.x, floorY, PLATE.w, PLATE.y + PLATE.h - floorY);
   g.restore();
 
-  // fine grid
-  g.strokeStyle = 'rgba(255,255,255,0.05)';
-  g.lineWidth = 1;
-  for (let x = 0; x < CARD_W; x += 40) {
-    g.beginPath();
-    g.moveTo(x, 0);
-    g.lineTo(x, CARD_H);
-    g.stroke();
-  }
-
-  drawIcon(g, spec.icon, CARD_W * 0.73, CARD_H * 0.42);
-
-  // outlined display word
-  g.textBaseline = 'alphabetic';
-  g.font = '700 330px "Inter Tight", "Noto Sans TC", sans-serif';
+  g.save();
+  g.translate(PLATE.x + PLATE.w / 2, floorY);
+  g.fillStyle = 'rgba(0,0,0,0.16)';
+  g.beginPath();
+  g.ellipse(spec.shadow[0], 0, spec.shadow[1], 20, 0, 0, Math.PI * 2);
+  g.fill();
   g.lineJoin = 'round';
-  g.lineWidth = 4;
-  g.strokeStyle = 'rgba(255,255,255,0.9)';
-  g.strokeText(spec.en, 80, CARD_H - 190);
-  const wordGrad = g.createLinearGradient(0, CARD_H - 480, 0, CARD_H - 170);
-  wordGrad.addColorStop(0, 'rgba(255,255,255,0.22)');
-  wordGrad.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = wordGrad;
-  g.fillText(spec.en, 80, CARD_H - 190);
+  g.lineCap = 'round';
+  DRAW[spec.icon](g, spec);
+  g.restore();
 
-  // captions
-  g.fillStyle = '#ffffff';
-  g.font = '500 72px "Noto Sans TC", "Inter Tight", sans-serif';
-  g.fillText(spec.zh, 86, CARD_H - 96);
-  g.fillStyle = 'rgba(255,255,255,0.65)';
-  g.font = '400 28px "JetBrains Mono", monospace';
-  g.fillText(`${spec.unit}  ·  RE·BO  ${String(index + 1).padStart(2, '0')} / 04`, 90, CARD_H - 48);
+  g.font = '400 20px "JetBrains Mono", monospace';
+  g.fillStyle = 'rgba(27,26,24,0.62)';
+  g.textAlign = 'left';
+  g.fillText(`FIG. ${n}`, PLATE.x + 28, PLATE.y + PLATE.h - 28);
+  g.textAlign = 'right';
+  g.fillText('RE·BO', PLATE.x + PLATE.w - 28, PLATE.y + PLATE.h - 28);
 
-  grain(g);
+  // ── left column: index, name, spec rows ──
+  g.textAlign = 'left';
+  g.font = '400 20px "JetBrains Mono", monospace';
+  g.fillStyle = MUTE;
+  g.fillText('RE·BO / RESOURCE INDEX', L, 152);
+  hair(g, L, R, 176);
+
+  g.font = '500 22px "JetBrains Mono", monospace';
+  g.fillStyle = spec.deep;
+  g.fillText(`RESOURCE — ${n}`, L, 446);
+
+  fitText(g, spec.en, R - L, '700', '"Inter Tight", "Noto Sans TC", sans-serif', 168);
+  g.fillStyle = INK;
+  g.fillText(spec.en, L - 6, 600);
+  setTracking(g, 0);
+
+  g.font = '500 58px "Noto Sans TC", "Inter Tight", sans-serif';
+  g.fillStyle = INK;
+  g.fillText(spec.zh, L, 680);
+
+  row(g, '類別', spec.cat, 785);
+  row(g, '常見出借方', spec.lender, 855);
+  hair(g, L, R, 740);
+  hair(g, L, R, 810);
+  hair(g, L, R, 880);
+
   return c;
 }
 
-function drawIcon(g, kind, cx, cy) {
-  g.save();
-  g.translate(cx, cy);
-  g.lineWidth = 9;
-  g.lineJoin = 'round';
-  g.lineCap = 'round';
-  g.strokeStyle = 'rgba(255,255,255,0.95)';
-  g.fillStyle = 'rgba(0,0,0,0.22)';
-  if (kind === 'tent') {
-    g.beginPath();
-    g.moveTo(-250, 170);
-    g.lineTo(0, -190);
-    g.lineTo(250, 170);
-    g.closePath();
+function row(g, label, value, y) {
+  g.textAlign = 'left';
+  g.font = '400 22px "Noto Sans TC", sans-serif';
+  g.fillStyle = MUTE;
+  g.fillText(label, L, y);
+  g.textAlign = 'right';
+  g.font = '500 24px "Noto Sans TC", sans-serif';
+  g.fillStyle = INK;
+  g.fillText(value, R, y);
+  g.textAlign = 'left';
+}
+
+function hair(g, x1, x2, y) {
+  g.fillStyle = HAIR;
+  g.fillRect(x1, y, x2 - x1, 2);
+}
+
+function setTracking(g, px) {
+  if ('letterSpacing' in g) g.letterSpacing = `${px}px`;
+}
+
+function fitText(g, text, max, weight, family, start) {
+  let size = start;
+  for (; size > 48; size -= 4) {
+    g.font = `${weight} ${size}px ${family}`;
+    setTracking(g, -size * 0.035);
+    if (g.measureText(text).width <= max) break;
+  }
+  return size;
+}
+
+/* ───────── drawing helpers (origin = floor centre, up is −y) ───────── */
+function path(g, pts) {
+  g.beginPath();
+  g.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+  g.closePath();
+}
+function poly(g, pts, fill, lw = 6) {
+  path(g, pts);
+  if (fill) {
+    g.fillStyle = fill;
     g.fill();
-    g.stroke();
-    g.beginPath();
-    g.moveTo(-70, 170);
-    g.lineTo(0, 10);
-    g.lineTo(70, 170);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(-330, 170);
-    g.lineTo(330, 170);
-    g.stroke();
-  } else if (kind === 'speaker') {
-    roundRect(g, -150, -230, 300, 460, 36);
-    g.fill();
-    g.stroke();
-    g.beginPath();
-    g.arc(0, 85, 88, 0, Math.PI * 2);
-    g.stroke();
-    g.beginPath();
-    g.arc(0, 85, 32, 0, Math.PI * 2);
-    g.stroke();
-    g.beginPath();
-    g.arc(0, -100, 40, 0, Math.PI * 2);
-    g.stroke();
-  } else if (kind === 'table') {
-    roundRect(g, -270, -50, 540, 46, 10);
-    g.fill();
-    g.stroke();
-    [[-210, 4, -250, 200], [210, 4, 250, 200], [-90, 4, -110, 200], [90, 4, 110, 200]].forEach(([x1, y1, x2, y2]) => {
-      g.beginPath();
-      g.moveTo(x1, y1);
-      g.lineTo(x2, y2);
-      g.stroke();
-    });
-    g.beginPath();
-    g.moveTo(-330, 200);
-    g.lineTo(330, 200);
-    g.stroke();
-  } else if (kind === 'books') {
-    const books = [[-210, 70, 70, 280], [-130, 40, 80, 310], [-40, 90, 68, 260], [40, 30, 86, 320]];
-    books.forEach(([x, y, w, h]) => {
-      roundRect(g, x, y - h + 160, w, h, 8);
-      g.fill();
-      g.stroke();
-      g.beginPath();
-      g.moveTo(x + 14, y - h + 200);
-      g.lineTo(x + w - 14, y - h + 200);
-      g.stroke();
-    });
-    g.save();
-    g.translate(190, 110);
-    g.rotate(0.32);
-    roundRect(g, -40, -150, 80, 300, 8);
-    g.fill();
-    g.stroke();
-    g.restore();
-    g.beginPath();
-    g.moveTo(-290, 160);
-    g.lineTo(320, 160);
+  }
+  if (lw) {
+    g.lineWidth = lw;
+    g.strokeStyle = INK;
     g.stroke();
   }
-  g.restore();
 }
+function box(g, x, y, w, h, r, fill, lw = 6) {
+  roundRect(g, x, y, w, h, r);
+  if (fill) {
+    g.fillStyle = fill;
+    g.fill();
+  }
+  if (lw) {
+    g.lineWidth = lw;
+    g.strokeStyle = INK;
+    g.stroke();
+  }
+}
+function line(g, x1, y1, x2, y2, lw = 6, color = INK) {
+  g.beginPath();
+  g.moveTo(x1, y1);
+  g.lineTo(x2, y2);
+  g.lineWidth = lw;
+  g.strokeStyle = color;
+  g.stroke();
+}
+function dot(g, x, y, r, fill) {
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fillStyle = fill;
+  g.fill();
+}
+
+const DRAW = {
+  tent(g, s) {
+    // guy lines + pegs (behind)
+    line(g, -40, -300, -330, 0, 3);
+    line(g, 190, -276, 362, -8, 3);
+    line(g, -336, -14, -326, 8, 5);
+    line(g, 358, -20, 366, 2, 5);
+    // side wall, front wall, door
+    poly(g, [-40, -300, 190, -276, 300, -10, 140, 0], SHADE);
+    poly(g, [-220, 0, -40, -300, 140, 0], CREAM);
+    poly(g, [-132, 0, -40, -168, 52, 0], s.deep);
+    line(g, -40, -300, -40, -168, 4);
+    // pole tips
+    line(g, -40, -300, -44, -336, 7);
+    line(g, 190, -276, 193, -306, 7);
+  },
+
+  speaker(g, s) {
+    // tripod stand
+    line(g, 0, -132, -128, 0, 6);
+    line(g, 0, -132, 128, 0, 6);
+    line(g, 0, -132, 6, 6, 6);
+    line(g, 0, -132, 0, -196, 9);
+    box(g, -17, -214, 34, 24, 4, INK, 0);
+    // cabinet: top + side, then the front
+    poly(g, [-95, -412, -55, -428, 115, -428, 75, -412], '#ece7dc');
+    poly(g, [75, -412, 115, -428, 115, -214, 75, -198], SHADE);
+    box(g, -95, -412, 170, 214, 8, CREAM);
+    // horn + woofer
+    box(g, -64, -388, 108, 42, 6, INK, 0);
+    box(g, -50, -379, 80, 24, 4, '#3b3935', 0);
+    dot(g, -10, -272, 58, INK);
+    g.beginPath();
+    g.arc(-10, -272, 42, 0, Math.PI * 2);
+    g.lineWidth = 3;
+    g.strokeStyle = '#5a5751';
+    g.stroke();
+    dot(g, -10, -272, 16, SHADE);
+    dot(g, 54, -218, 5, s.deep);
+  },
+
+  table(g, s) {
+    // folding table: back legs, slab, front legs
+    line(g, -262, -236, -268, -42, 6);
+    line(g, 100, -236, 104, -42, 6);
+    poly(g, [-300, -250, 120, -250, 200, -206, -220, -206], CREAM);
+    poly(g, [120, -250, 200, -206, 200, -184, 120, -228], SHADE_2);
+    poly(g, [-220, -206, 200, -206, 200, -184, -220, -184], SHADE);
+    line(g, -200, -184, -206, 0, 7);
+    line(g, 182, -184, 188, 0, 7);
+    // chair: back posts + backrest, rear legs, seat, front legs
+    line(g, 226, -144, 226, -22, 6);
+    line(g, 326, -144, 326, -22, 6);
+    line(g, 226, -144, 226, -312, 6);
+    line(g, 326, -144, 326, -312, 6);
+    poly(g, [226, -306, 326, -306, 326, -236, 226, -236], s.deep);
+    poly(g, [226, -144, 326, -144, 366, -122, 266, -122], CREAM);
+    poly(g, [266, -122, 366, -122, 366, -108, 266, -108], SHADE);
+    line(g, 270, -108, 270, 0, 6);
+    line(g, 362, -108, 362, 0, 6);
+  },
+
+  books(g, s) {
+    // lying stack: cover colour with the page block showing on the fore-edge
+    const flat = (x, y, w, h, cover) => {
+      box(g, x, y, w, h, 6, cover);
+      g.fillStyle = CREAM;
+      g.fillRect(x + 14, y + 11, w - 17, h - 22);
+      line(g, x + 22, y + h * 0.42, x + w - 8, y + h * 0.42, 2, SHADE_2);
+      line(g, x + 22, y + h * 0.62, x + w - 8, y + h * 0.62, 2, SHADE_2);
+    };
+    flat(-292, -66, 336, 66, s.deep);
+    flat(-262, -124, 292, 58, INK);
+    flat(-280, -172, 270, 48, KRAFT);
+    // upright books with spine bands
+    const up = (x, h, w, cover, band) => {
+      box(g, x, -h, w, h, 5, cover);
+      line(g, x + 6, -h + 40, x + w - 6, -h + 40, 5, band);
+      line(g, x + 6, -44, x + w - 6, -44, 5, band);
+      g.fillStyle = band;
+      g.fillRect(x + w / 2 - 9, -h + 74, 18, Math.min(90, h * 0.28));
+    };
+    up(76, 330, 62, INK, CREAM);
+    up(138, 298, 56, KRAFT, s.deep);
+    up(194, 348, 68, s.deep, CREAM);
+  },
+};
 
 function roundRect(g, x, y, w, h, r) {
   g.beginPath();
@@ -176,18 +288,4 @@ function roundRect(g, x, y, w, h, r) {
   g.arcTo(x, y + h, x, y, r);
   g.arcTo(x, y, x + w, y, r);
   g.closePath();
-}
-
-function grain(g) {
-  for (let i = 0; i < 26000; i++) {
-    const x = Math.random() * CARD_W;
-    const y = Math.random() * CARD_H;
-    g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)';
-    g.fillRect(x, y, 2, 2);
-  }
-}
-
-function hexA(hex, a) {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }

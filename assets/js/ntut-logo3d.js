@@ -144,6 +144,9 @@ export function createLogoHero(canvas, opts = {}) {
   ro.observe(canvas);
 
   const onMove = (e) => {
+    // follow the mouse (and pen) only: on phones a scroll swipe also sends pointermove, and nothing
+    // like mouseleave would ever reset it, so the logo would stay stuck tilted toward the last touch
+    if (e.pointerType === 'touch') return;
     pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
   };

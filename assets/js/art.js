@@ -19,7 +19,7 @@ const SPECS = [
   // muted plates in the NTUT palette (school blue, school green, logo gray, light steel blue)
   {
     en: 'Venues', zh: '場地', accent: '#5f9d79', deep: '#245a3d', icon: 'court', shadow: null,
-    rows: [['包含', '籃球場、羽球場、排球場等'], ['類別', '運動場地']],
+    rows: [['包含', '籃球場、羽球場、排球場等'], ['常見出借方', '體育室']],
   },
   { en: 'Sound', zh: '音響設備', cat: '活動音響', lender: '學生會 · 科辦', accent: '#5b68a8', deep: '#26306f', icon: 'speaker', shadow: [0, 170] },
   { en: 'Tables', zh: '活動桌椅', cat: '場佈器材', lender: '各系學會', accent: '#a4a5a8', deep: '#4f5054', icon: 'table', shadow: [30, 340] },

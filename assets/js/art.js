@@ -17,7 +17,10 @@ const KRAFT = '#d3c3a2';
 
 const SPECS = [
   // muted plates in the NTUT palette (school blue, school green, logo gray, light steel blue)
-  { en: 'Tent', zh: '帳篷', cat: '戶外活動器材', lender: '系學會 · 社團', accent: '#5f9d79', deep: '#245a3d', icon: 'tent', shadow: [40, 320] },
+  {
+    en: 'Venues', zh: '場地', accent: '#5f9d79', deep: '#245a3d', icon: 'court', shadow: null,
+    rows: [['包含', '籃球場、羽球場、排球場等'], ['類別', '運動場地']],
+  },
   { en: 'Sound', zh: '音響設備', cat: '活動音響', lender: '學生會 · 科辦', accent: '#5b68a8', deep: '#26306f', icon: 'speaker', shadow: [0, 170] },
   { en: 'Tables', zh: '活動桌椅', cat: '場佈器材', lender: '各系學會', accent: '#a4a5a8', deep: '#4f5054', icon: 'table', shadow: [30, 340] },
   { en: 'Books', zh: '專業書籍', cat: '課本 · 參考書', lender: '師生閒置', accent: '#86a0c4', deep: '#33507a', icon: 'books', shadow: [0, 310] },
@@ -31,7 +34,7 @@ const PLATE = { x: 712, y: 120, w: 800, h: 760, r: 14 };
 export async function drawResourceTextures() {
   try {
     await document.fonts.ready;
-    const zh = SPECS.map((s) => s.zh + s.cat + s.lender).join('') + '類別常見出借方';
+    const zh = SPECS.map((s) => s.zh + rowsOf(s).flat().join('')).join('');
     await Promise.all([
       document.fonts.load('700 160px "Inter Tight"', SPECS.map((s) => s.en).join('')),
       document.fonts.load('500 58px "Noto Sans TC"', zh),
@@ -71,10 +74,12 @@ function drawCard(spec, index) {
 
   g.save();
   g.translate(PLATE.x + PLATE.w / 2, floorY);
-  g.fillStyle = 'rgba(0,0,0,0.16)';
-  g.beginPath();
-  g.ellipse(spec.shadow[0], 0, spec.shadow[1], 20, 0, 0, Math.PI * 2);
-  g.fill();
+  if (spec.shadow) {
+    g.fillStyle = 'rgba(0,0,0,0.16)';
+    g.beginPath();
+    g.ellipse(spec.shadow[0], 0, spec.shadow[1], 20, 0, 0, Math.PI * 2);
+    g.fill();
+  }
   g.lineJoin = 'round';
   g.lineCap = 'round';
   DRAW[spec.icon](g, spec);
@@ -107,13 +112,19 @@ function drawCard(spec, index) {
   g.fillStyle = INK;
   g.fillText(spec.zh, L, 680);
 
-  row(g, '類別', spec.cat, 785);
-  row(g, '常見出借方', spec.lender, 855);
+  const [r1, r2] = rowsOf(spec);
+  row(g, r1[0], r1[1], 785);
+  row(g, r2[0], r2[1], 855);
   hair(g, L, R, 740);
   hair(g, L, R, 810);
   hair(g, L, R, 880);
 
   return c;
+}
+
+// the two spec rows under the name: custom ones (e.g. the venues list) or category + usual lender
+function rowsOf(spec) {
+  return spec.rows ?? [['類別', spec.cat], ['常見出借方', spec.lender]];
 }
 
 function row(g, label, value, y) {
@@ -194,20 +205,66 @@ function dot(g, x, y, r, fill) {
 }
 
 const DRAW = {
-  tent(g, s) {
-    // guy lines + pegs (behind)
-    line(g, -40, -300, -330, 0, 3);
-    line(g, 190, -276, 362, -8, 3);
-    line(g, -336, -14, -326, 8, 5);
-    line(g, 358, -20, 366, 2, 5);
-    // side wall, front wall, door
-    poly(g, [-40, -300, 190, -276, 300, -10, 140, 0], SHADE);
-    poly(g, [-220, 0, -40, -300, 140, 0], CREAM);
-    poly(g, [-132, 0, -40, -168, 52, 0], s.deep);
-    line(g, -40, -300, -40, -168, 4);
-    // pole tips
-    line(g, -40, -300, -44, -336, 7);
-    line(g, 190, -276, 193, -306, 7);
+  court(g, s) {
+    // a sports court seen from the front and above, with a net across the middle and a ball
+    // inner boundary at depth t (0 = back line, 1 = front line)
+    const at = (t) => ({ y: -310 + t * 400, hw: 188 + t * 124 });
+    poly(g, [-210, -330, 210, -330, 340, 110, -340, 110], s.deep);
+    const b0 = at(0);
+    const b1 = at(1);
+    path(g, [-b0.hw, b0.y, b0.hw, b0.y, b1.hw, b1.y, -b1.hw, b1.y]);
+    g.lineWidth = 4;
+    g.strokeStyle = CREAM;
+    g.stroke();
+    const across = (t) => {
+      const a = at(t);
+      line(g, -a.hw, a.y, a.hw, a.y, 4, CREAM);
+    };
+    across(0.22);
+    across(0.5);
+    across(0.78);
+    line(g, 0, b0.y, 0, at(0.22).y, 3, CREAM);
+    line(g, 0, at(0.78).y, 0, b1.y, 3, CREAM);
+
+    // net on the centre line: mesh, top tape, posts
+    const n = at(0.5);
+    const px = 282;
+    const top = n.y - 120;
+    const bot = n.y - 62;
+    for (let x = -px + 18; x < px; x += 18) line(g, x, top, x, bot, 1.5, 'rgba(27,26,24,0.5)');
+    for (let y = top + 13; y < bot; y += 13) line(g, -px, y, px, y, 1.5, 'rgba(27,26,24,0.5)');
+    line(g, -px, bot, px, bot, 3);
+    box(g, -px, top - 6, px * 2, 12, 2, CREAM, 4);
+    line(g, -px, n.y + 4, -px, top - 16, 8);
+    line(g, px, n.y + 4, px, top - 16, 8);
+
+    // ball resting on the court
+    const cx = 190;
+    const cy = 46;
+    const r = 30;
+    g.fillStyle = 'rgba(0,0,0,0.3)';
+    g.beginPath();
+    g.ellipse(cx + 6, cy + r, r * 1.05, 7, 0, 0, Math.PI * 2);
+    g.fill();
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fillStyle = CREAM;
+    g.fill();
+    g.clip();
+    g.lineWidth = 3;
+    g.strokeStyle = INK;
+    [[cx - 44, cy - 10, 40], [cx + 26, cy - 44, 44], [cx + 20, cy + 40, 38]].forEach(([x, y, rr]) => {
+      g.beginPath();
+      g.arc(x, y, rr, 0, Math.PI * 2);
+      g.stroke();
+    });
+    g.restore();
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.lineWidth = 5;
+    g.strokeStyle = INK;
+    g.stroke();
   },
 
   speaker(g, s) {

@@ -188,7 +188,8 @@ main > section:not(#hero) { position: relative; z-index: 2; }
 .p-cap p { margin-top: 10px; color: #6c6c68; font-size: 13.5px; max-width: 60ch; }
 .p-label { position: absolute; left: 14px; bottom: 12px; font-size: 11px; color: #fff; background: rgba(0, 0, 0, 0.45); padding: 4px 8px; border-radius: 2px; backdrop-filter: blur(6px); z-index: 3; }
 
-.distort { aspect-ratio: 16 / 10; }
+.distort { aspect-ratio: 16 / 10; background: #e7e3d9; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); } /* = CARD_PAPER in art.js */
+.distort .tabs, .distort .p-label { background: #1b1a18; backdrop-filter: none; }
 #distort-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tabs { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; padding: 3px; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); border-radius: 3px; }
 .tabs button { padding: 6px 14px; font-size: 12px; font-weight: 500; color: #cfcfca; border-radius: 2px; transition: background 0.2s, color 0.2s; }
@@ -381,7 +382,7 @@ main > section:not(#hero) { position: relative; z-index: 2; }
   .marq-band { margin: 0 var(--gut); }
   .what-head { grid-template-columns: 1fr; gap: 18px; }
   .kicker { max-width: none; }
-  .distort { aspect-ratio: 4 / 3; }
+  .distort { aspect-ratio: 5 / 4; } /* 16:10 card + paper margin above/below for the tabs and label */
   .term-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
   .pane-term, .pane-tree { grid-row: auto; grid-column: auto; }
   .pane-sql { display: flex; grid-column: auto; }
@@ -401,6 +402,9 @@ main > section:not(#hero) { position: relative; z-index: 2; }
   .stats { grid-template-columns: 1fr; }
   .nav-right .btn { display: none; }
   .tabs button { padding: 6px 9px; }
+  .distort .tabs { top: 8px; }
+  .distort .tabs button { padding: 4px 8px; font-size: 11px; }
+  .distort .p-label { bottom: 8px; left: 10px; font-size: 10px; padding: 3px 6px; }
 }
 
 /* ───────── Fallbacks ───────── */
@@ -413,7 +417,7 @@ main > section:not(#hero) { position: relative; z-index: 2; }
 }
 
 /* ───────── late additions ───────── */
-.distort-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.distort-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .tl-pinned .journey { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 .roles .kicker, .rules .kicker, .status .kicker, .journey .kicker { max-width: none; }
 .calc .p-label { left: auto; right: 14px; }

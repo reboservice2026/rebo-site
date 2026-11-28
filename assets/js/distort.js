@@ -1,6 +1,7 @@
 // Resource preview: two textures cross-fade through a noise displacement field with an RGB split.
 // Original shader written for this project.
 import * as THREE from 'three';
+import { CARD_PAPER } from './art.js';
 
 const VERT = /* glsl */ `
   varying vec2 vUv;
@@ -21,6 +22,7 @@ const FRAG = /* glsl */ `
   uniform vec2 uRes;
   uniform vec2 uMouse;
   uniform float uHover;
+  uniform vec3 uBg;
   varying vec2 vUv;
 
   float hash(vec2 p) {
@@ -48,11 +50,12 @@ const FRAG = /* glsl */ `
     }
     return v;
   }
-  // cover-fit the texture inside the panel so it never stretches
-  vec2 cover(vec2 uv) {
+  // contain-fit: the whole card is always visible at its own ratio (never stretched or cropped);
+  // the leftover margin is filled with the card's paper colour, so it reads as one sheet
+  vec2 contain(vec2 uv) {
     float pa = uRes.x / max(uRes.y, 1.0);
     vec2 s = vec2(1.0);
-    if (pa > uTexAspect) s.y = uTexAspect / pa; else s.x = pa / uTexAspect;
+    if (pa > uTexAspect) s.x = pa / uTexAspect; else s.y = uTexAspect / pa;
     return (uv - 0.5) * s + 0.5;
   }
   vec3 sampleSplit(sampler2D tex, vec2 uv, vec2 dir, float amt) {
@@ -63,7 +66,7 @@ const FRAG = /* glsl */ `
   }
 
   void main() {
-    vec2 uv = cover(vUv);
+    vec2 uv = contain(vUv);
     float p = clamp(uProgress, 0.0, 1.0);
     float mid = sin(p * 3.14159265);               // peaks halfway through a transition
 
@@ -73,19 +76,21 @@ const FRAG = /* glsl */ `
     // pointer ripple
     vec2 toM = vUv - uMouse;
     float md = length(toM * vec2(uRes.x / max(uRes.y, 1.0), 1.0));
-    vec2 ripple = normalize(toM + 1e-4) * exp(-md * 5.0) * 0.035 * uHover;
+    vec2 ripple = normalize(toM + 1e-4) * exp(-md * 5.0) * 0.022 * uHover;
 
-    vec2 disp = flow * uStrength * (0.15 + mid) + ripple;
+    vec2 disp = flow * uStrength * mid + ripple;
     vec2 dir = normalize(vec2(0.8, 0.45));
-    float split = uRgb * (0.2 + mid) * 0.02 + length(ripple) * 0.35;
+    // colour split only while a transition is running (none at rest), and kept small
+    float split = min(uRgb, 2.0) * mid * 0.003 + length(ripple) * 0.08;
 
     vec3 a = sampleSplit(uTex0, uv + disp * p, dir, split);
     vec3 b = sampleSplit(uTex1, uv - disp * (1.0 - p), dir, split);
 
     float k = smoothstep(0.0, 1.0, p);
     vec3 col = mix(a, b, k);
-    float vign = smoothstep(1.15, 0.35, length(vUv - 0.5) * 1.25);
-    col *= mix(0.82, 1.0, vign);
+    // outside the card: plain paper (no edge smearing from clamped texture lookups)
+    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+    col = mix(uBg, col, inside.x * inside.y);
 
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
@@ -120,7 +125,8 @@ export function createDistort(canvas, sources) {
       uProgress: { value: 0 },
       uTime: { value: 0 },
       uRgb: { value: 1 },
-      uStrength: { value: 0.22 },
+      uStrength: { value: 0.16 },
+      uBg: { value: new THREE.Color(CARD_PAPER) },
       uTexAspect: { value: sources[0].width / sources[0].height },
       uRes: { value: new THREE.Vector2(1, 1) },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },

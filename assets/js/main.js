@@ -1,6 +1,6 @@
 // Re-Bo showcase — orchestration. three.js scenes are loaded lazily so a blocked CDN
 // degrades to a plain (still readable) page instead of a blank screen.
-import { initAudio, startAmbient, setMuted, isMuted, blip } from './audio.js';
+import { initAudio, startMusic, nextTrack, setMuted, isMuted, blip, onMusicChange, musicState } from './audio.js';
 import { splitWords, prepareScramble, scramble } from './text-fx.js';
 import { drawResourceTextures } from './art.js';
 import { createKineticGrid } from './kinetic-grid.js';
@@ -78,7 +78,7 @@ function boot() {
   gsap.registerPlugin(ScrollTrigger);
   window.__REBO_READY__ = true;
 
-  const S = { vel: 0, entered: false, sound: false, stageOn: false };
+  const S = { vel: 0, entered: false, stageOn: false };
   let hero = null;
   let distort = null;
   let lenis = null;
@@ -173,7 +173,6 @@ function boot() {
   const scenesReady = Promise.allSettled([initHero(), initDistort()]);
 
   /* ───────── loader ───────── */
-  const rings = initRings($('#loader-rings'));
   const counter = $('#loader-count');
   const actions = $('#loader-actions');
   const o = { v: 0 };
@@ -183,7 +182,6 @@ function boot() {
     ease: 'power2.inOut',
     onUpdate() {
       counter.textContent = String(Math.round(o.v)).padStart(3, '0');
-      rings.setProgress(o.v / 100);
     },
     onComplete() {
       actions.classList.add('show');
@@ -206,9 +204,7 @@ function boot() {
     actions.classList.remove('show');
     if (withSound) {
       await initAudio();
-      startAmbient();
-      S.sound = true;
-      syncSound();
+      startMusic();
     }
     await Promise.race([scenesReady, new Promise((r) => setTimeout(r, 4500))]);
     gsap.to('#loader', {
@@ -216,7 +212,6 @@ function boot() {
       duration: reduce ? 0.01 : 1.1,
       ease: 'power4.inOut',
       onComplete() {
-        rings.stop();
         $('#loader').remove();
         document.body.style.overflow = '';
         lenis?.start();
@@ -240,19 +235,36 @@ function boot() {
       .to('.nav', { opacity: 1, y: 0, duration: 0.9 }, 0.4);
   }
 
-  /* ───────── sound toggle ───────── */
-  function syncSound() {
-    $('#sound-btn').setAttribute('aria-pressed', String(S.sound && !isMuted()));
+  /* ───────── background music: on/off, next track, now-playing label ───────── */
+  const nowPlaying = $('#now-playing');
+  let shownIndex = -1;
+  let npTimer = 0;
+  function showNowPlaying(track) {
+    nowPlaying.innerHTML = '';
+    const b = document.createElement('b');
+    b.textContent = '♪';
+    nowPlaying.append(b, `${track.title} — ${track.artist}`);
+    nowPlaying.classList.add('show');
+    clearTimeout(npTimer);
+    npTimer = setTimeout(() => nowPlaying.classList.remove('show'), 4200);
   }
+  onMusicChange((st) => {
+    const on = st.started && !st.muted;
+    $('#sound-btn').setAttribute('aria-pressed', String(on));
+    $('#next-btn').title = `下一首（目前：${st.track.title}）`;
+    if (on && st.index !== shownIndex) showNowPlaying(st.track);
+    if (on) shownIndex = st.index;
+    else nowPlaying.classList.remove('show');
+  });
   $('#sound-btn').addEventListener('click', async () => {
-    if (!S.sound) {
-      await initAudio();
-      startAmbient();
-      S.sound = true;
-    } else {
-      setMuted(!isMuted());
-    }
-    syncSound();
+    await initAudio();
+    if (!musicState().started) startMusic();
+    else setMuted(!isMuted());
+  });
+  $('#next-btn').addEventListener('click', async () => {
+    await initAudio();
+    shownIndex = -1; // always show the new title, even if it is the same index after a mute
+    nextTrack();
   });
 
   /* ───────── anchors, logo easter egg, cursor, progress ───────── */
@@ -640,72 +652,4 @@ function boot() {
     // no loader pause for reduced motion: auto-enter once scenes are ready
     scenesReady.then(() => enter(false));
   }
-}
-
-/* ───────── loader rings (2D canvas) ───────── */
-function initRings(canvas) {
-  const ctx = canvas.getContext('2d');
-  let w = 0;
-  let h = 0;
-  let dpr = 1;
-  let prog = 0;
-  let alive = true;
-  const rings = Array.from({ length: 9 }, (_, i) => ({
-    r: 0.27 + i * 0.066,
-    lw: 1 + (i % 3) * 0.9,
-    ph: i * 0.9,
-    sp: (0.28 + i * 0.045) * (i % 2 ? 1 : -1),
-    sweep: 2.5 + (i % 4) * 0.55,
-  }));
-  const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
-    canvas.width = Math.max(1, w * dpr);
-    canvas.height = Math.max(1, h * dpr);
-  };
-  resize();
-  window.addEventListener('resize', resize);
-  const t0 = performance.now();
-  const frame = (now) => {
-    if (!alive) return;
-    const t = (now - t0) / 1000;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    const cx = w / 2;
-    const cy = h / 2;
-    const base = Math.min(w, h);
-    rings.forEach((rg, i) => {
-      const a0 = rg.ph + t * rg.sp;
-      const sweep = rg.sweep * (0.3 + 0.7 * prog);
-      const pos = Math.min(0.98, sweep / (Math.PI * 2));
-      const c = i % 3 === 2 ? '52,193,114' : '112,136,242'; // NTUT green / blue (light tints)
-      let stroke = `rgba(${c},0.8)`;
-      if (ctx.createConicGradient) {
-        const g = ctx.createConicGradient(a0, cx, cy);
-        g.addColorStop(0, `rgba(${c},0)`);
-        g.addColorStop(pos * 0.78, `rgba(${c},0.9)`);
-        g.addColorStop(pos, 'rgba(236,240,255,1)');
-        g.addColorStop(Math.min(1, pos + 0.002), 'rgba(236,240,255,0)');
-        g.addColorStop(1, 'rgba(236,240,255,0)');
-        stroke = g;
-      }
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = rg.lw;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rg.r * base * 0.6, a0, a0 + sweep);
-      ctx.stroke();
-    });
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-  return {
-    setProgress(p) {
-      prog = p;
-    },
-    stop() {
-      alive = false;
-      window.removeEventListener('resize', resize);
-    },
-  };
 }

@@ -23,6 +23,7 @@ assets/
 ├─ logo-mark.svg           Re-Bo logo（由原始點陣圖描邊成向量，單色；導覽列用 CSS mask 上色）
 ├─ favicon.svg / favicon-32.png / apple-touch-icon.png   分頁與主畫面圖示（淺藍 logo、深色底）
 ├─ ntut-logo.svg           臺北科大校徽（反白版，給沒有 WebGL 時的 hero 備援圖）
+├─ audio/bgm/              背景音樂 10 首（CC0，MP3 96 kbps；來源與授權見 CREDITS.txt）
 └─ js/
    ├─ main.js              載入畫面、Lenis/GSAP 串接、各區塊動畫、試算器
    ├─ ntut-logo3d.js       Hero：3D 臺北科大校徽，會轉向滑鼠（three.js）
@@ -31,11 +32,17 @@ assets/
    ├─ art.js               以程式繪製的資源卡片貼圖
    ├─ kinetic-grid.js      互動背景網格（格線朝游標彎曲、節點發亮、點擊產生漣漪）
    ├─ text-fx.js           中文斷詞逐字揭示、亂碼解碼
-   └─ audio.js             Web Audio 環境音（需使用者同意才播放）
+   └─ audio.js             背景音樂播放清單（10 首依序循環、下一首、靜音淡出）＋介面提示音
 ```
 
 ## 行為說明
 
+- 載入畫面：「Loading」字母依序閃現，後面有一道條紋光掃過（由「LoadingLines」元件移植成純 CSS，原版是 React／Tailwind；
+  配色從原本的彩虹改成臺北科大藍綠），下方小字顯示 000→100。跑完後出現「進入 Re·Bo」（播放音樂）與「靜音進入」。
+- 背景音樂：10 首 CC0 純音樂（OpenGameArt：vitalezzz 8 首、The Cynic Project 2 首；授權逐首確認，見
+  `assets/audio/bgm/CREDITS.txt`）。點「進入 Re·Bo」後從隨機一首開始，之後照清單順序播放，最後一首播完回到第一首。
+  導覽列右上：聲音鍵開關音樂（淡出後暫停），旁邊的「下一首」鍵直接換歌，換歌時下方會短暫顯示曲名。
+  手機鎖定畫面／耳機的播放、暫停、下一首也能控制（Media Session）。只在使用者點擊後才播放，不會自動播放。
 - 所有路徑皆為相對路徑，可部署在網域根目錄或 repo 子路徑（例如 GitHub Pages 的 `/<repo>/`）。
 - 沒有 WebGL、軟體算圖、或 CDN 被擋／太晚載入時，會自動退回 CSS 背景與純內容版面。
 - 支援 `prefers-reduced-motion`：不啟用平滑捲動、釘選與動畫。

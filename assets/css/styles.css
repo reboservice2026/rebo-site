@@ -86,9 +86,39 @@ em { font-style: normal; color: var(--accent); }
   background-size: 28px 28px;
 }
 .failsafe #loader, html:not(.js) #loader { display: none !important; }
-#loader-rings { position: absolute; left: 50%; top: 50%; width: min(94vmin, 820px); height: min(94vmin, 820px); transform: translate(-50%, -50%); }
-.loader-core { position: relative; z-index: 1; display: grid; justify-items: center; gap: 28px; }
-.loader-count { font-family: var(--mono); font-size: clamp(3rem, 9vw, 5.6rem); font-weight: 400; letter-spacing: 0.04em; line-height: 1; }
+.loader-core { position: relative; z-index: 1; display: grid; justify-items: center; gap: 18px; }
+.loader-count { font-size: 12px; letter-spacing: 0.28em; color: var(--mute); line-height: 1; }
+
+/* "Loading" letters over a striped light sweep. Vanilla-CSS port of the LoadingLines component
+   (React/Tailwind), recoloured from its rainbow to the NTUT blue/green light tints. */
+.ll { position: relative; display: flex; align-items: center; justify-content: center; height: clamp(110px, 17vw, 170px); padding: 0 0.35em;
+  font-family: var(--sans); font-weight: 600; font-size: clamp(2.8rem, 7.4vw, 4.6rem); letter-spacing: 0.01em; color: var(--ink); user-select: none; }
+.ll-l { position: relative; z-index: 2; display: inline-block; opacity: 0; animation: ll-letter 4s linear infinite; animation-delay: calc(0.1s + var(--i) * 0.105s); }
+.ll-bg { position: absolute; inset: 0; z-index: 1;
+  -webkit-mask: repeating-linear-gradient(90deg, transparent 0, transparent 12px, #000 13px, #000 16px);
+  mask: repeating-linear-gradient(90deg, transparent 0, transparent 12px, #000 13px, #000 16px); }
+.ll-glow { position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 50% 50%, #e9eefc 0%, transparent 50%),
+    radial-gradient(circle at 45% 45%, #2f3b94 0%, transparent 45%),
+    radial-gradient(circle at 55% 55%, #7088f2 0%, transparent 45%),
+    radial-gradient(circle at 45% 55%, #34c172 0%, transparent 45%),
+    radial-gradient(circle at 55% 45%, #0c9649 0%, transparent 45%);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, #000 25%);
+  mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, #000 25%);
+  animation: ll-move 2s cubic-bezier(0.6, 0.8, 0.5, 1) infinite alternate, ll-fade 4s infinite; }
+@keyframes ll-move { 0% { transform: translateX(-55%); } 100% { transform: translateX(55%); } }
+@keyframes ll-fade { 0%, 100% { opacity: 0; } 15% { opacity: 1; } 65% { opacity: 0; } }
+@keyframes ll-letter {
+  0% { opacity: 0; }
+  5% { opacity: 1; text-shadow: 0 0 4px #fff; transform: scale(1.1) translateY(-2px); }
+  20% { opacity: 0.2; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-l { animation: none; opacity: 1; }
+  .ll-glow { animation: none; opacity: 0.35; }
+}
 .loader-actions { display: grid; justify-items: center; gap: 16px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.6s ease, transform 0.6s ease; margin-top: min(12vmin, 90px); }
 .loader-actions.show { opacity: 1; transform: none; pointer-events: auto; }
 
@@ -117,7 +147,16 @@ em { font-style: normal; color: var(--accent); }
 .pill .plus i { width: 1.9em; height: 1.9em; background: #111; border-radius: 2px; position: relative; }
 .pill .plus i::before, .pill .plus i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0.75em; height: 1.5px; background: var(--accent); transform: translate(-50%, -50%); }
 .pill .plus i::after { transform: translate(-50%, -50%) rotate(90deg); }
-.nav-right { display: flex; align-items: center; gap: clamp(8px, 0.65vw, 14px); }
+.nav-right { position: relative; display: flex; align-items: center; gap: clamp(8px, 0.65vw, 14px); }
+#next-btn { color: var(--mute); }
+#next-btn:hover, #next-btn:focus-visible { color: var(--accent); }
+#next-btn svg { width: 15px; height: 15px; }
+/* track name: pops up under the music buttons for a few seconds when a song starts */
+.now-playing { position: absolute; top: calc(100% + 10px); right: 0; margin: 0; padding: 6px 10px; max-width: min(78vw, 340px);
+  font-size: 11px; line-height: 1.4; color: var(--ink); background: rgba(17, 17, 17, 0.82); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity 0.35s ease, transform 0.35s ease; }
+.now-playing.show { opacity: 1; transform: none; }
+.now-playing b { color: var(--accent); font-weight: 500; margin-right: 6px; }
 .nav-right .btn { font-size: clamp(15px, 1.04vw, 21px); min-height: clamp(42px, 2.6vw, 54px); padding-inline: clamp(16px, 1.4vw, 30px); }
 .icon-btn { width: clamp(42px, 2.5vw, 52px); height: clamp(42px, 2.6vw, 54px); border-radius: 2px; background: rgba(17, 17, 17, 0.5); display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, 0.22); transition: border-color 0.2s ease; }
 .icon-btn:hover { border-color: var(--accent); }

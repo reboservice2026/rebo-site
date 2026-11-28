@@ -41,9 +41,13 @@
 
   <!-- ───────────── Loader ───────────── -->
   <div id="loader" role="dialog" aria-label="載入中">
-    <canvas id="loader-rings" aria-hidden="true"></canvas>
     <div class="loader-core">
-      <div id="loader-count" class="loader-count" aria-live="off">000</div>
+      <!-- "Loading" letters over a striped light sweep (port of the LoadingLines component) -->
+      <div class="ll" aria-hidden="true">
+        <span class="ll-l" style="--i:0">L</span><span class="ll-l" style="--i:1">o</span><span class="ll-l" style="--i:2">a</span><span class="ll-l" style="--i:3">d</span><span class="ll-l" style="--i:4">i</span><span class="ll-l" style="--i:5">n</span><span class="ll-l" style="--i:6">g</span>
+        <div class="ll-bg"><div class="ll-glow"></div></div>
+      </div>
+      <div id="loader-count" class="loader-count mono" aria-live="off">000</div>
       <div id="loader-actions" class="loader-actions">
         <button id="enter-sound" class="btn btn-ghost" type="button"><i class="sq"></i>進入 Re·Bo</button>
         <button id="enter-mute" class="link-quiet" type="button">靜音進入</button>
@@ -65,9 +69,13 @@
       <a href="#join">加入</a>
     </nav>
     <div class="nav-right">
-      <button id="sound-btn" class="icon-btn" type="button" aria-label="聲音開關" aria-pressed="false" title="聲音">
+      <button id="sound-btn" class="icon-btn" type="button" aria-label="背景音樂開關" aria-pressed="false" title="背景音樂">
         <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
+      <button id="next-btn" class="icon-btn" type="button" aria-label="下一首" title="下一首">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><line x1="19" x2="19" y1="5" y2="19"/></svg>
+      </button>
+      <p id="now-playing" class="now-playing mono" aria-live="polite"></p>
       <a class="btn btn-solid" href="https://www.instagram.com/ntut_rebo" target="_blank" rel="noopener"><i class="sq"></i>追蹤 IG</a>
     </div>
   </header>
@@ -443,6 +451,7 @@ supabase/
           <p>SDGs 9 產業創新及基礎建設 · 12 責任消費與生產</p>
           <p>互動手法靈感來自 Hyperiux Vault；本站程式與內容為原創。</p>
           <p>學生課程專題，非學校官方網站；臺北科大校徽著作權屬學校所有。</p>
+          <p>背景音樂：OpenGameArt 上的 CC0 作品（vitalezzz、The Cynic Project）。</p>
           <p>© 2026 Re-Bo</p>
         </div>
       </footer>

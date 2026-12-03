@@ -130,10 +130,14 @@ em { font-style: normal; color: var(--accent); }
 }
 .nav > * { pointer-events: auto; }
 .logo { display: inline-flex; align-items: center; gap: 0.5em; color: var(--accent); font-weight: 700; letter-spacing: 0.16em; font-size: clamp(15px, 1.3vw, 27px); }
-/* the Re-Bo mark (assets/logo-mark.svg) painted in the current colour through a mask */
+/* the Re-Bo mark and wordmark (assets/logo-mark.svg, logo-word.svg, traced from the team logo) painted in the current colour through a mask */
 .logo-mark { display: inline-block; flex: none; width: 1.55em; height: 1.4em; }
+.logo-word { display: inline-block; flex: none; width: 3.43em; height: 0.9em; }
+.logo-word::before { content: "Re·Bo"; letter-spacing: 0.02em; }
 @supports ((-webkit-mask: url(a.svg)) or (mask: url(a.svg))) {
   .logo-mark { background: currentColor; -webkit-mask: url(../logo-mark.svg) center / contain no-repeat; mask: url(../logo-mark.svg) center / contain no-repeat; }
+  .logo-word { background: currentColor; -webkit-mask: url(../logo-word.svg) center / contain no-repeat; mask: url(../logo-word.svg) center / contain no-repeat; }
+  .logo-word::before { content: none; }
 }
 .logo b { color: inherit; font-weight: 700; opacity: 0.6; }
 .pill {

@@ -20,7 +20,8 @@ python -m http.server 8765
 index.html                 頁面內容（繁體中文）與區塊結構
 assets/
 ├─ css/styles.css          版面、深淺主題、響應式
-├─ logo-mark.svg           Re-Bo logo（由原始點陣圖描邊成向量，單色；導覽列用 CSS mask 上色）
+├─ logo-mark.svg           Re-Bo 圖形標誌（由團隊 logo 原圖描邊成向量，單色；導覽列用 CSS mask 上色）
+├─ logo-word.svg           「Re·Bo」字標（同一張原圖描邊，導覽列用 CSS mask 上色）
 ├─ favicon.svg / favicon-32.png / apple-touch-icon.png   分頁與主畫面圖示（淺藍 logo、深色底）
 ├─ ntut-logo.svg           臺北科大校徽（反白版，給沒有 WebGL 時的 hero 備援圖）
 ├─ audio/bgm/              背景音樂 10 首（CC0，MP3 96 kbps；來源與授權見 CREDITS.txt）

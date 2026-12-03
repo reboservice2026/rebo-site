@@ -210,6 +210,11 @@ main > section:not(#hero) { position: relative; z-index: 2; }
 .hero-side { display: grid; gap: clamp(20px, 1.9vw, 38px); padding-bottom: 0.5vw; }
 .hero-lead { font-size: clamp(14px, 0.908vw, 19px); line-height: 1.6; color: #ecece8; max-width: none; }
 .hero-cta { display: flex; gap: clamp(10px, 0.8vw, 16px); flex-wrap: wrap; }
+.hero-dl { display: grid; gap: 10px; }
+.hero-dl-label { font-size: clamp(11px, 0.7vw, 14px); color: var(--accent-2); letter-spacing: 0.06em; }
+.hero-dl-label a { color: var(--mute); text-decoration: underline; text-underline-offset: 3px; }
+.hero-dl-label a:hover { color: var(--ink); }
+@media (min-width: 768px) and (max-height: 820px) { .hero-side { gap: 14px; } .hero-dl { gap: 8px; } }
 .beta { font-size: clamp(11px, 0.66vw, 13px); color: var(--mute); display: flex; align-items: center; gap: 8px; }
 /* marquee is its own band below the hero, laid over the pinned hero background */
 .marq-band { position: relative; z-index: 2; margin: 0 2.1vw; padding: clamp(30px, 3.2vw, 64px) 0 clamp(64px, 6vw, 120px); border-top: 1px solid rgba(255, 255, 255, 0.07); }
@@ -415,9 +420,7 @@ main > section:not(#hero) { position: relative; z-index: 2; }
 .join-title { font-size: clamp(3.4rem, 11vw, 10rem); font-weight: 400; line-height: 0.95; letter-spacing: -0.05em; }
 .join-lead { margin-top: 32px; max-width: 52ch; color: #b4b3ad; }
 .join-cta { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 10px; }
-.join-dl { margin-top: 40px; }
-.join-dl + .join-cta { margin-top: 16px; }
-.join-note { margin-top: 14px; max-width: 64ch; font-size: 13px; line-height: 1.7; color: var(--mute); }
+.join-note { margin-top: 24px; max-width: 64ch; font-size: 13px; line-height: 1.8; color: var(--mute); scroll-margin-top: 120px; }
 .foot { margin-top: clamp(80px, 12vw, 160px); border-top: 1px solid var(--line); padding: 26px 0 40px; }
 .foot-grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 28px; font-size: 11px; color: var(--mute); }
 

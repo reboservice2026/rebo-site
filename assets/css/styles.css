@@ -414,6 +414,9 @@ main > section:not(#hero) { position: relative; z-index: 2; }
 .join-title { font-size: clamp(3.4rem, 11vw, 10rem); font-weight: 400; line-height: 0.95; letter-spacing: -0.05em; }
 .join-lead { margin-top: 32px; max-width: 52ch; color: #b4b3ad; }
 .join-cta { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 10px; }
+.join-dl { margin-top: 40px; }
+.join-dl + .join-cta { margin-top: 16px; }
+.join-note { margin-top: 14px; max-width: 64ch; font-size: 13px; line-height: 1.7; color: var(--mute); }
 .foot { margin-top: clamp(80px, 12vw, 160px); border-top: 1px solid var(--line); padding: 26px 0 40px; }
 .foot-grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 28px; font-size: 11px; color: var(--mute); }
 

@@ -212,8 +212,13 @@ main > section:not(#hero) { position: relative; z-index: 2; }
 .hero-cta { display: flex; gap: clamp(10px, 0.8vw, 16px); flex-wrap: wrap; }
 .hero-dl { display: grid; gap: 10px; }
 .hero-dl-label { font-size: clamp(11px, 0.7vw, 14px); color: var(--accent-2); letter-spacing: 0.06em; }
-.hero-dl-label a { color: var(--mute); text-decoration: underline; text-underline-offset: 3px; }
-.hero-dl-label a:hover { color: var(--ink); }
+.hero-dl-note { font-size: 12px; line-height: 1.65; color: var(--mute); }
+.hero-dl-note b { color: #c9c8c2; font-weight: 600; }
+/* the download block makes the side column taller; let it use part of the empty band under the hero instead of growing up into the logo */
+@media (min-width: 901px) {
+  .hero-fg .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 27vw); padding-right: 12.4vw; }
+  .hero-side { margin-bottom: calc(-1 * min(48px, 7vh)); }
+}
 @media (min-width: 768px) and (max-height: 820px) { .hero-side { gap: 14px; } .hero-dl { gap: 8px; } }
 .beta { font-size: clamp(11px, 0.66vw, 13px); color: var(--mute); display: flex; align-items: center; gap: 8px; }
 /* marquee is its own band below the hero, laid over the pinned hero background */
@@ -420,7 +425,6 @@ main > section:not(#hero) { position: relative; z-index: 2; }
 .join-title { font-size: clamp(3.4rem, 11vw, 10rem); font-weight: 400; line-height: 0.95; letter-spacing: -0.05em; }
 .join-lead { margin-top: 32px; max-width: 52ch; color: #b4b3ad; }
 .join-cta { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 10px; }
-.join-note { margin-top: 24px; max-width: 64ch; font-size: 13px; line-height: 1.8; color: var(--mute); scroll-margin-top: 120px; }
 .foot { margin-top: clamp(80px, 12vw, 160px); border-top: 1px solid var(--line); padding: 26px 0 40px; }
 .foot-grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 28px; font-size: 11px; color: var(--mute); }
 
